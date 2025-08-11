@@ -1,0 +1,408 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - BookBuy.com</title>
+
+    <!-- Modern CSS Framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{% static 'home/css/main.css' %}" rel="stylesheet">
+
+    <!-- CSRF Token for AJAX -->
+    {% csrf_token %}
+</head>
+
+<body>
+    <!-- Modern Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-modern">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-book-open me-2"></i>BookBuy.com
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-th-large me-1"></i>Categories
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for c in categories %}
+                            <li><a class="dropdown-item" href="/books/{{ c.id }}">{{ c.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact' %}"><i class="fas fa-envelope me-1"></i>Contact</a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if isset == True %}
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user me-1"></i>{{ user }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'cart' %}">
+                            <i class="fas fa-shopping-cart me-1"></i>Cart
+                            <span id="cart-count" class="badge bg-danger ms-1">{{ len_cart }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/"><i class="fas fa-home me-1"></i>Home</a></li>
+                <li class="breadcrumb-item active">Shopping Cart</li>
+            </ol>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="display-6">
+                    <i class="fas fa-shopping-cart me-2"></i>Shopping Cart
+                </h1>
+                <p class="text-muted">{{ len_cart }} items in your cart</p>
+            </div>
+            <a href="/" class="btn btn-modern btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Continue Shopping
+            </a>
+        </div>
+
+        {% if len_cart > 0 %}
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                {% for book in cart_list %}
+                <div class="cart-item">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <img src="{{ book.book_image.url }}" alt="{{ book.book_name }}" class="img-fluid rounded"
+                                style="max-height: 100px;">
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="book-title mb-1">{{ book.book_name }}</h5>
+                            <p class="book-author mb-2">
+                                <i class="fas fa-user me-1"></i>{{ book.book_author }}
+                            </p>
+                            <p class="book-price mb-0">
+                                <i class="fas fa-rupee-sign me-1"></i>{{ book.book_price }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="/remove/{{ book.un_book_id }}" class="btn btn-modern btn-outline-danger btn-sm remove-item-btn">
+                                <i class="fas fa-trash me-1"></i>Remove
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="col-lg-4">
+                <div class="cart-summary">
+                    <h4 class="mb-4">
+                        <i class="fas fa-receipt me-2"></i>Order Summary
+                    </h4>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal ({{ len_cart }} items):</span>
+                        <span class="fw-bold">Rs. {{ total }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Charges:</span>
+                        <span class="fw-bold">Rs. 50</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="h5">Total Amount:</span>
+                        <span class="h5 text-primary">Rs. {{ amt }}</span>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Payment Method:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment" id="cod" checked>
+                            <label class="form-check-label" for="cod">
+                                <i class="fas fa-money-bill-wave me-1"></i>Cash on Delivery
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment" id="online">
+                            <label class="form-check-label" for="online">
+                                <i class="fas fa-credit-card me-1"></i>Online Payment (Coming Soon)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    <form method="post" action="{% url 'confirmation' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-modern btn-success-modern w-100 mb-3">
+                            <i class="fas fa-shopping-bag me-1"></i>Place Order
+                        </button>
+                    </form>
+
+                    <!-- Continue Shopping -->
+                    <a href="/" class="btn btn-modern btn-outline-secondary w-100">
+                        <i class="fas fa-plus me-1"></i>Add More Items
+                    </a>
+
+                    <!-- Delivery Info -->
+                    <div class="mt-3 p-3 bg-light rounded">
+                        <h6><i class="fas fa-truck me-1"></i>Delivery Information</h6>
+                        <p class="small mb-1">• Free delivery on orders above Rs. 500</p>
+                        <p class="small mb-1">• Estimated delivery: 3-5 business days</p>
+                        <p class="small mb-0">• Cash on delivery available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty Cart -->
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+            <h3>Your cart is empty</h3>
+            <p class="text-muted">Looks like you haven't added any books to your cart yet.</p>
+            <a href="/" class="btn btn-modern btn-primary-modern">
+                <i class="fas fa-book me-1"></i>Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Modern Footer -->
+    <footer class="footer-modern">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-book-open me-2"></i>BookBuy.com</h5>
+                    <p>Your trusted source for quality books across all categories.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-light">Home</a></li>
+                        {% for c in categories %}
+                        <li><a href="/books/{{ c.id }}" class="text-light">{{ c.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Connect With Us</h5>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; 2025 BookBuy.com. All rights reserved.</p>
+                <p><i class="fab fa-python me-1"></i>Powered by Django</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modern JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'home/js/main.js' %}"></script>
+    
+    <!-- Cart Count Update Script -->
+    <script>
+        // Function to update cart count
+        function updateCartCount() {
+            fetch('/api/cart/count/')
+                .then(response => response.json())
+                .then(data => {
+                    const cartCountElement = document.getElementById('cart-count');
+                    if (cartCountElement) {
+                        cartCountElement.textContent = data.count;
+                    }
+                })
+                .catch(error => console.error('Error updating cart count:', error));
+        }
+
+        // Function to update cart summary
+        function updateCartSummary() {
+            const cartItems = document.querySelectorAll('.cart-item');
+            let total = 0;
+            
+            cartItems.forEach(item => {
+                const priceElement = item.querySelector('.book-price');
+                if (priceElement) {
+                    const priceText = priceElement.textContent;
+                    const price = parseFloat(priceText.replace(/[^\d.]/g, ''));
+                    if (!isNaN(price)) {
+                        total += price;
+                    }
+                }
+            });
+            
+            // Update subtotal
+            const subtotalElement = document.querySelector('.cart-summary .d-flex.justify-content-between.mb-2 span:last-child');
+            if (subtotalElement) {
+                subtotalElement.textContent = `Rs. ${total}`;
+            }
+            
+            // Update total amount
+            const totalAmount = total + 50; // Adding delivery charge
+            const totalElement = document.querySelector('.cart-summary .h5.text-primary');
+            if (totalElement) {
+                totalElement.textContent = `Rs. ${totalAmount}`;
+            }
+            
+            // Update item count in summary
+            const itemCountElement = document.querySelector('.cart-summary .d-flex.justify-content-between.mb-2 span:first-child');
+            if (itemCountElement) {
+                itemCountElement.textContent = `Subtotal (${cartItems.length} items):`;
+            }
+        }
+
+        // Handle remove from cart clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.remove-item-btn')) {
+                e.preventDefault();
+                const link = e.target.closest('.remove-item-btn');
+                const bookId = link.getAttribute('href').split('/')[2];
+                
+                if (confirm('Are you sure you want to remove this item?')) {
+                    // Disable the button and show loading state
+                    const button = link;
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<span class="loading"></span> Removing...';
+                    button.disabled = true;
+                    
+                    fetch(`/remove/${bookId}`, {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count
+                            updateCartCount();
+                            
+                            // Remove the cart item from DOM with animation
+                            const cartItem = link.closest('.cart-item');
+                            if (cartItem) {
+                                // Add fade out animation
+                                cartItem.style.transition = 'all 0.3s ease';
+                                cartItem.style.opacity = '0';
+                                cartItem.style.transform = 'translateX(-20px)';
+                                
+                                setTimeout(() => {
+                                    cartItem.remove();
+                                    
+                                    // Update cart summary after removing item
+                                    updateCartSummary();
+                                    
+                                    // Check if cart is empty
+                                    const remainingItems = document.querySelectorAll('.cart-item');
+                                    if (remainingItems.length === 0) {
+                                        // Show empty cart message without reloading
+                                        const cartContainer = document.querySelector('.col-lg-8');
+                                        if (cartContainer) {
+                                            cartContainer.innerHTML = `
+                                                <div class="text-center py-5">
+                                                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                                                    <h3>Your cart is empty</h3>
+                                                    <p class="text-muted">Looks like you haven't added any books to your cart yet.</p>
+                                                    <a href="/" class="btn btn-modern btn-primary-modern">
+                                                        <i class="fas fa-book me-1"></i>Start Shopping
+                                                    </a>
+                                                </div>
+                                            `;
+                                        }
+                                    }
+                                }, 300);
+                            }
+                            
+                            // Show success message
+                            showToast('Item removed from cart!', 'success');
+                        } else {
+                            // Reset button on error
+                            button.innerHTML = originalText;
+                            button.disabled = false;
+                            showToast('Error removing item from cart', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error removing from cart:', error);
+                        // Reset button on error
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                        showToast('Error removing item from cart', 'error');
+                    });
+                }
+            }
+        });
+
+        // Function to show toast notifications
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white`;
+            toast.innerHTML = `
+                <div class="toast-body">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Remove toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>

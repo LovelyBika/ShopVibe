@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation - BookBuy.com</title>
+
+    <!-- Modern CSS Framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{% static 'home/css/main.css' %}" rel="stylesheet">
+
+    <!-- CSRF Token for AJAX -->
+    {% csrf_token %}
+</head>
+
+<body>
+    <!-- Modern Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-modern">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-book-open me-2"></i>BookBuy.com
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-th-large me-1"></i>Categories
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for c in categories %}
+                            <li><a class="dropdown-item" href="/books/{{ c.id }}">{{ c.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact' %}"><i class="fas fa-envelope me-1"></i>Contact</a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if isset == True %}
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user me-1"></i>{{ user }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cart' %}">
+                            <i class="fas fa-shopping-cart me-1"></i>Cart
+                            <span id="cart-count" class="badge bg-danger ms-1">{{ len_cart|default:0 }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Success Message -->
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-check-circle fa-5x text-success"></i>
+            </div>
+            <h1 class="display-4 text-success mb-3">Order Placed Successfully!</h1>
+            <h4 class="text-success mb-4">Thank you for your order!</h4>
+            <p class="text-muted">Your order has been confirmed and will be delivered soon.</p>
+        </div>
+
+        <!-- Order Details -->
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-user me-2"></i>Customer Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <h4>{{ user_info.name }}</h4>
+                        <p class="text-muted mb-2">{{ user_info.email_id }}</p>
+                        <p class="mb-2"><strong>Address:</strong> {{ user_info.shipping_addr }}</p>
+                        <p class="mb-3"><strong>Phone:</strong> {{ user_info.phone_no }}</p>
+                        <a href="/" class="btn btn-modern btn-primary-modern">
+                            <i class="fas fa-shopping-cart me-1"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6"><strong>Order Date:</strong></div>
+                            <div class="col-6">{{ date|date:"F j, Y" }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6"><strong>Delivery Date:</strong></div>
+                            <div class="col-6">{{ d_date|date:"F j, Y" }}</div>
+                        </div>
+                        <hr>
+                        <h6 class="mb-3"><strong>Items Ordered:</strong></h6>
+                        <ul class="list-unstyled">
+                            {% for item in order_item_names %}
+                            <li class="mb-2"><i class="fas fa-book me-2"></i>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                        <hr>
+                        <div class="row">
+                            <div class="col-6"><h5>Total Amount:</h5></div>
+                            <div class="col-6"><h5 class="text-primary">Rs. {{ sum }}</h5></div>
+                        </div>
+                        <p class="text-muted mb-0"><i class="fas fa-money-bill-wave me-1"></i>Payment Method: Cash on Delivery</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+	<br>
+	
+	<!-- Modern Footer -->
+	<footer class="footer-modern">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-4">
+					<h5><i class="fas fa-book-open me-2"></i>BookBuy.com</h5>
+					<p>Your trusted source for quality books across all categories.</p>
+				</div>
+				<div class="col-md-4">
+					<h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-light">Home</a></li>
+                        {% for c in categories %}
+                        <li><a href="/books/{{ c.id }}" class="text-light">{{ c.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+				</div>
+				<div class="col-md-4">
+					<h5>Connect With Us</h5>
+					<div class="footer-social">
+						<a href="#"><i class="fab fa-facebook-f"></i></a>
+						<a href="#"><i class="fab fa-twitter"></i></a>
+						<a href="#"><i class="fab fa-instagram"></i></a>
+						<a href="#"><i class="fab fa-linkedin-in"></i></a>
+					</div>
+				</div>
+			</div>
+			<hr class="my-4">
+			<div class="text-center">
+				<p>&copy; 2025 BookBuy.com. All rights reserved.</p>
+				<p><i class="fab fa-python me-1"></i>Powered by Django</p>
+			</div>
+		</div>
+	</footer>
+
+	<!-- Modern JavaScript -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="{% static 'home/js/main.js' %}"></script>
+	
+	<!-- Cart Count Update Script -->
+	<script>
+		// Function to update cart count
+		function updateCartCount() {
+			fetch('/api/cart/count/')
+				.then(response => response.json())
+				.then(data => {
+					const cartCountElement = document.getElementById('cart-count');
+					if (cartCountElement) {
+						cartCountElement.textContent = data.count;
+					}
+				})
+				.catch(error => console.error('Error updating cart count:', error));
+		}
+
+		// Update cart count when page loads
+		document.addEventListener('DOMContentLoaded', function() {
+			updateCartCount();
+		});
+	</script>
+</body>
+
+</html>

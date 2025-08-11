@@ -1,0 +1,406 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookBuy.com - Your Digital Bookstore</title>
+
+    <!-- Modern CSS Framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{% static 'home/css/main.css' %}" rel="stylesheet">
+
+    <!-- CSRF Token for AJAX -->
+    {% csrf_token %}
+</head>
+
+<body>
+    <!-- Modern Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-modern">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-book-open me-2"></i>BookBuy.com
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-th-large me-1"></i>Categories
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for c in categories %}
+                            <li><a class="dropdown-item" href="/books/{{ c.id }}">{{ c.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'contact' %}"><i class="fas fa-envelope me-1"></i>Contact</a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if isset == True %}
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user me-1"></i>{{ user }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cart' %}">
+                            <i class="fas fa-shopping-cart me-1"></i>Cart
+                            <span id="cart-count" class="badge bg-danger ms-1">{{ len_cart|default:0 }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Django Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {% if message.tags == 'success' %}
+            <i class="fas fa-check-circle me-2"></i>
+            {% elif message.tags == 'error' %}
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {% elif message.tags == 'warning' %}
+            <i class="fas fa-exclamation-circle me-2"></i>
+            {% else %}
+            <i class="fas fa-info-circle me-2"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if isset == False %}
+    <!-- Hero Section for Non-Logged Users -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="hero-title">Welcome to BookBuy.com</h1>
+            <p class="hero-subtitle">Discover thousands of books across all categories</p>
+
+            {% if not_found == False %}
+            <!-- Login Form -->
+            <div class="login-container">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </h3>
+                <form method="post" action="{% url 'index' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-user me-1"></i>Username
+                        </label>
+                        {{ form.user_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-lock me-1"></i>Password
+                        </label>
+                        {{ form.password }}
+                    </div>
+                    <button type="submit" class="btn btn-modern btn-warning-modern w-100">
+                        <i class="fas fa-sign-in-alt me-1"></i>Login
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="/register" class="btn btn-modern btn-success-modern">
+                        <i class="fas fa-user-plus me-1"></i>Register
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <!-- Error Message -->
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Invalid Username/Password!
+                <a href="/" class="alert-link">Try Again</a>
+            </div>
+
+            <!-- Login Form After Error -->
+            <div class="login-container">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </h3>
+                <form method="post" action="{% url 'index' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-user me-1"></i>Username
+                        </label>
+                        {{ form.user_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-lock me-1"></i>Password
+                        </label>
+                        {{ form.password }}
+                    </div>
+                    <button type="submit" class="btn btn-modern btn-warning-modern w-100">
+                        <i class="fas fa-sign-in-alt me-1"></i>Login
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="/register" class="btn btn-modern btn-success-modern">
+                        <i class="fas fa-user-plus me-1"></i>Register
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    {% else %}
+    <!-- Main Content for Logged Users -->
+    <div class="container mt-4">
+        <!-- Search and Filter Section -->
+        <div class="search-container">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" id="book-search" class="form-control search-input"
+                            placeholder="Search books by title or author...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <label class="me-2">Price Range:</label>
+                        <input type="range" id="price-range" class="form-range" min="0" max="2000" value="2000">
+                        <span id="price-display" class="ms-2">Rs. 2000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="category-pills">
+            <a href="/" class="category-pill active">All Books</a>
+            {% for c in categories %}
+            <a href="/books/{{ c.id }}" class="category-pill">{{ c.name }}</a>
+            {% endfor %}
+        </div>
+
+        <!-- New Arrivals Section -->
+        <div class="text-center mb-4">
+            <h2 class="display-6">
+                <i class="fas fa-star me-2"></i>New Arrivals
+            </h2>
+            <p class="text-muted">Discover the latest books in our collection</p>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="row">
+            {% for book in all_book %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card book-card">
+                    <div class="position-relative">
+                        <img src="{{ book.book_image.url }}" class="card-img-top" alt="{{ book.book_name }}">
+                        <button class="btn btn-wishlist position-absolute top-0 end-0 m-2" data-book-id="{{ book.id }}">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="card-body book-card-body">
+                        <h5 class="book-title">{{ book.book_name }}</h5>
+                        <p class="book-author">
+                            <i class="fas fa-user me-1"></i>{{ book.author_name }}
+                        </p>
+                        <p class="book-price">
+                            <i class="fas fa-rupee-sign me-1"></i>{{ book.book_price }}
+                        </p>
+                        <div class="book-card-buttons">
+                            <a href="/add/{{ book.id }}" class="btn btn-modern btn-primary-modern">
+                                <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                            </a>
+                            <button class="btn btn-modern btn-success-modern btn-details" data-book-id="{{ book.id }}">
+                                <i class="fas fa-info-circle me-1"></i>Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Empty State -->
+        {% if not all_book %}
+        <div class="text-center py-5">
+            <i class="fas fa-books fa-3x text-muted mb-3"></i>
+            <h3>No books available</h3>
+            <p class="text-muted">Check back later for new arrivals!</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Modern Footer -->
+    <footer class="footer-modern">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-book-open me-2"></i>BookBuy.com</h5>
+                    <p>Your trusted source for quality books across all categories.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-light">Home</a></li>
+                        {% for c in categories %}
+                        <li><a href="/books/{{ c.id }}" class="text-light">{{ c.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Connect With Us</h5>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; 2025 BookBuy.com. All rights reserved.</p>
+                <p><i class="fab fa-python me-1"></i>Powered by Django</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modern JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'home/js/main.js' %}"></script>
+    
+    <!-- Cart Count Update Script -->
+    <script>
+        // Function to update cart count
+        function updateCartCount() {
+            fetch('/api/cart/count/')
+                .then(response => response.json())
+                .then(data => {
+                    const cartCountElement = document.getElementById('cart-count');
+                    if (cartCountElement) {
+                        cartCountElement.textContent = data.count;
+                    }
+                })
+                .catch(error => console.error('Error updating cart count:', error));
+        }
+
+        // Update cart count when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+        });
+
+        // Handle add to cart clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('a[href^="/add/"]')) {
+                e.preventDefault();
+                const link = e.target.closest('a[href^="/add/"]');
+                const bookId = link.getAttribute('href').split('/')[2];
+                
+                // Disable the button and show loading state
+                const button = link;
+                const originalText = button.innerHTML;
+                button.innerHTML = '<span class="loading"></span> Adding...';
+                button.disabled = true;
+                
+                fetch(`/add/${bookId}`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update cart count
+                        updateCartCount();
+                        
+                        // Show success message
+                        showToast('Book added to cart!', 'success');
+                        
+                        // Change button to show "Added" state briefly
+                        button.innerHTML = '<i class="fas fa-check me-1"></i>Added';
+                        button.classList.remove('btn-primary-modern');
+                        button.classList.add('btn-success-modern');
+                        
+                        // Reset button after 2 seconds
+                        setTimeout(() => {
+                            button.innerHTML = originalText;
+                            button.classList.remove('btn-success-modern');
+                            button.classList.add('btn-primary-modern');
+                            button.disabled = false;
+                        }, 2000);
+                    } else {
+                        // Reset button on error
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                        showToast('Error adding to cart', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error adding to cart:', error);
+                    // Reset button on error
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    showToast('Error adding to cart', 'error');
+                });
+            }
+        });
+
+        // Function to show toast notifications
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'success' ? 'bg-success' : 'bg-danger'} text-white`;
+            toast.innerHTML = `
+                <div class="toast-body">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Remove toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
